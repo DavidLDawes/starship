@@ -165,7 +165,11 @@ configurations.configureEach {
         val floor = securityFloors["${requested.group}:${requested.name}"] ?: return@eachDependency
         val version = requested.version ?: return@eachDependency
         if (version.isNotEmpty() && version.first().isDigit() && isBelow(version, floor)) {
+            // Guava is only published with a flavor suffix (33.8.0-jre / 33.8.0-android).
+            // Some lint artifacts request it with a bare version, so default to -jre:
+            // these are JVM build tools.
             val flavor = version.substringAfter('-', "")
+                .ifEmpty { if (requested.name == "guava") "jre" else "" }
             useVersion(if (flavor.isEmpty()) floor else "$floor-$flavor")
             because("Security floor: $floor")
         }
