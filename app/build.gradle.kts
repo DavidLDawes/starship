@@ -135,3 +135,39 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }
+
+// Security floors for build-time tools resolved in this module's own configurations,
+// which the root buildscript constraints do not reach: the Hilt/Dagger KSP processor
+// requests guava 33.6.0-jre, and AGP's lint classpath (sdk-common 32.5.3) requests
+// guava 33.4.0-jre and Bouncy Castle 1.80.2. None of these ship in the APK.
+// Only versions below the floor are raised; anything newer is left alone, and
+// guava keeps its -jre/-android flavor.
+val securityFloors = mapOf(
+    "com.google.guava:guava" to "33.8.0", // GHSA for CompactHashMap deserialization: fixed in 33.7.2
+    "org.bouncycastle:bcprov-jdk18on" to "1.87", // Name Constraints bypass, ASN.1 nesting guard: fixed in 1.85
+    "org.bouncycastle:bcpkix-jdk18on" to "1.87", // Align with bcprov-jdk18on
+    "org.bouncycastle:bcutil-jdk18on" to "1.87", // Align with bcprov-jdk18on
+)
+
+fun isBelow(version: String, floor: String): Boolean {
+    val v = version.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+    val f = floor.split('.').map { it.toIntOrNull() ?: 0 }
+    for (i in 0 until maxOf(v.size, f.size)) {
+        val a = v.getOrElse(i) { 0 }
+        val b = f.getOrElse(i) { 0 }
+        if (a != b) return a < b
+    }
+    return false
+}
+
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        val floor = securityFloors["${requested.group}:${requested.name}"] ?: return@eachDependency
+        val version = requested.version ?: return@eachDependency
+        if (version.isNotEmpty() && version.first().isDigit() && isBelow(version, floor)) {
+            val flavor = version.substringAfter('-', "")
+            useVersion(if (flavor.isEmpty()) floor else "$floor-$flavor")
+            because("Security floor: $floor")
+        }
+    }
+}
