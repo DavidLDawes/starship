@@ -26,8 +26,10 @@ jobs:
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
+    # `build` does not compile instrumented tests (androidTest), so build their
+    # APK too; otherwise they can stop compiling without anyone noticing.
     - name: Build with Gradle
-      run: ./gradlew build
+      run: ./gradlew build assembleDebugAndroidTest
 
   # Submit the resolved Gradle dependency graph (including the build classpath)
   # so Dependabot alerts reflect the versions this build actually uses.

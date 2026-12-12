@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2022 The Android Open Source Project
+ * Copyright (C) 2022 The Android Open Source Project, 2025 David L. Dawes
+ * Notice: As this license requires, be aware this file has been changed by David L. Dawes since cloning it from github.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,9 +21,22 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
+import starship.virtualsoundnw.com.data.BerthsRepository
+import starship.virtualsoundnw.com.data.CustomRepository
+import starship.virtualsoundnw.com.data.CustomRepositoryImpl
+import starship.virtualsoundnw.com.data.DefaultBerthsRepository
+import starship.virtualsoundnw.com.data.DefaultEnginesRepository
+import starship.virtualsoundnw.com.data.DefaultFittingsRepository
+import starship.virtualsoundnw.com.data.DefaultWeaponsRepository
+import starship.virtualsoundnw.com.data.DronesRepository
+import starship.virtualsoundnw.com.data.DronesRepositoryImpl
+import starship.virtualsoundnw.com.data.EnginesRepository
+import starship.virtualsoundnw.com.data.FittingsRepository
 import starship.virtualsoundnw.com.data.StarShipRepository
+import starship.virtualsoundnw.com.data.WeaponsRepository
 import starship.virtualsoundnw.com.data.di.DataModule
 import starship.virtualsoundnw.com.data.di.FakeStarShipRepository
+import javax.inject.Singleton
 
 @Module
 @TestInstallIn(
@@ -35,4 +49,32 @@ interface FakeDataModule {
     abstract fun bindRepository(
         fakeRepository: FakeStarShipRepository
     ): StarShipRepository
+
+    // This module replaces DataModule, so it must bind every repository that DataModule
+    // binds, or Hilt cannot build the test component. Only the star ship list is faked;
+    // the rest use the real implementations.
+
+    @Singleton
+    @Binds
+    fun bindsEnginesRepository(enginesRepository: DefaultEnginesRepository): EnginesRepository
+
+    @Singleton
+    @Binds
+    fun bindsFittingsRepository(fittingsRepository: DefaultFittingsRepository): FittingsRepository
+
+    @Singleton
+    @Binds
+    fun bindsWeaponsRepository(weaponsRepository: DefaultWeaponsRepository): WeaponsRepository
+
+    @Singleton
+    @Binds
+    fun bindsDronesRepository(dronesRepository: DronesRepositoryImpl): DronesRepository
+
+    @Singleton
+    @Binds
+    fun bindsBerthsRepository(berthsRepository: DefaultBerthsRepository): BerthsRepository
+
+    @Singleton
+    @Binds
+    fun bindsCustomRepository(customRepository: CustomRepositoryImpl): CustomRepository
 }
