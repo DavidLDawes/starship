@@ -63,14 +63,14 @@ jobs:
         languages: ${{ matrix.language }}
         build-mode: ${{ matrix.build-mode }}
 
-    # Compile main and unit test sources (what CI compiles). --no-build-cache
+    # Compile main, unit test and instrumented test sources. --no-build-cache
     # makes the Kotlin compiler actually run, so CodeQL can extract the code.
     - name: Build
       if: matrix.build-mode == 'manual'
       run: |
         chmod +x gradlew
         ./gradlew --no-build-cache --no-configuration-cache \
-          :app:compileDebugUnitTestKotlin
+          :app:compileDebugUnitTestKotlin :app:compileDebugAndroidTestKotlin
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
