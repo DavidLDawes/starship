@@ -28,3 +28,24 @@ jobs:
       run: chmod +x gradlew
     - name: Build with Gradle
       run: ./gradlew build
+
+  # Submit the resolved Gradle dependency graph (including the build classpath)
+  # so Dependabot alerts reflect the versions this build actually uses.
+  # GitHub's automatic dependency submission fails to resolve AGP on main, so
+  # the graph is submitted here, from the same environment that builds the app.
+  dependency-submission:
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Generate and submit dependency graph
+      uses: gradle/actions/dependency-submission@v6
