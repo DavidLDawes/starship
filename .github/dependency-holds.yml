@@ -1,0 +1,24 @@
+# Why each Dependabot ignore exists, and when it can go. Read daily by git-mgr
+# (VirtualSoundPNW/git-mgr, gitmgr/holds.py), which reports each hold's status
+# and flags ignores that no hold explains.
+
+holds:
+  - id: kotlin-2.5-codeql
+    ignores: org.jetbrains.kotlin.plugin.compose
+    ecosystem: gradle
+    reason: >-
+      Kotlin 2.5.0 builds (with the kotlin-metadata-jvm floor for Hilt in
+      app/build.gradle.kts), but CodeQL's Kotlin extractor stops with "Kotlin
+      version 2.5.0 is too recent. CodeQL currently supports versions below
+      2.4.30". Support was added to github/codeql main on 2026-12-04 but is
+      not in CodeQL bundle v2.27.7. Draft PR #166 has the bump and the fix;
+      Dependabot's own PR #163 lacks the Hilt fix.
+    refs: [163, 166]
+    clear_when:
+      issue_closed: github/codeql#23167
+    action: |
+      Check that the latest CodeQL bundle (github/codeql-action releases)
+      supports Kotlin 2.5. Rebase draft PR #166 onto main, re-run its
+      "Analyze (java-kotlin)" check, and once everything passes mark it ready
+      and merge it. Then remove the ignore from .github/dependabot.yml and
+      delete this hold. Close #163 if Dependabot has not.
