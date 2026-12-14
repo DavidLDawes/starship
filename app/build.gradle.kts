@@ -33,7 +33,8 @@ android {
         applicationId = "starship.virtualsoundnw.com"
         // minSdk raised from 21 to 23: androidx.room 2.8.x (and the current AndroidX
         // ecosystem generally) requires a minSdk of 23 or higher.
-        minSdk = 23
+        // Raised from 23 to 24: androidx.navigation 2.10.x declares minSdk 24.
+        minSdk = 24
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
