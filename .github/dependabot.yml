@@ -9,6 +9,10 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    ignore:
+      # Held until CodeQL supports Kotlin 2.5: see .github/dependency-holds.yml
+      - dependency-name: "org.jetbrains.kotlin.plugin.compose"
+        versions: [">= 2.5.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
