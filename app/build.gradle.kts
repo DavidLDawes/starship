@@ -27,7 +27,12 @@ android {
     // Bumped from 35: several current AndroidX libraries (androidx.core 1.19.0,
     // androidx.lifecycle 2.11.0, androidx.hilt 1.4.0, etc.) require compiling
     // against API 37 or higher (enforced by AGP's AAR metadata check).
-    compileSdk = 37
+    // Raised from 37.0 to 37.1: Compose 1.13.x (BOM 2026.12.00) requires API 37.1.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "starship.virtualsoundnw.com"

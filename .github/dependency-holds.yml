@@ -10,8 +10,9 @@ holds:
       Kotlin 2.5.0 builds (with the kotlin-metadata-jvm floor for Hilt in
       app/build.gradle.kts), but CodeQL's Kotlin extractor stops with "Kotlin
       version 2.5.0 is too recent. CodeQL currently supports versions below
-      2.4.30". Support was added to github/codeql main on 2026-12-04 but is
-      not in CodeQL bundle v2.27.7. Draft PR #166 has the bump and the fix;
+      2.4.30". Support was added to github/codeql main on 2026-12-04
+      (github/codeql#23328) but rolled back on 2026-12-08 because it needs more
+      work (github/codeql#23402). Draft PR #166 has the bump and the fix;
       Dependabot's own PR #163 lacks the Hilt fix.
     refs: [163, 166]
     clear_when:
