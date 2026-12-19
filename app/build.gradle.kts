@@ -181,3 +181,22 @@ configurations.configureEach {
         }
     }
 }
+
+// Dagger/Hilt (2.60.1 and 2.61) depend on kotlin-metadata-jvm 2.3.21, which can only
+// read class metadata up to Kotlin 2.4. Building with a newer Kotlin fails in
+// hiltJavaCompile with "Provided Metadata instance has version X, while maximum
+// supported version is 2.4.0". kotlin-metadata-jvm is a plain (unshaded) dependency of
+// the Dagger compiler, so raise it to the project's Kotlin version. As with the
+// security floors, a newer version requested by Dagger itself is left alone.
+val kotlinMetadataFloor = libs.versions.kotlin.get()
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
+            val version = requested.version ?: return@eachDependency
+            if (version.isNotEmpty() && version.first().isDigit() && isBelow(version, kotlinMetadataFloor)) {
+                useVersion(kotlinMetadataFloor)
+                because("Dagger's kotlin-metadata-jvm must read Kotlin $kotlinMetadataFloor metadata")
+            }
+        }
+    }
+}
